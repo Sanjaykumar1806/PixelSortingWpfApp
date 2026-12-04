@@ -1,0 +1,198 @@
+<Window x:Class="PixelSorter.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:converters="clr-namespace:PixelSorter.App.Converters"
+        Title="Pixel Color Sorter"
+        Height="700" Width="900"
+        MinHeight="600" MinWidth="750"
+        Background="#1E1E2E"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+        <converters:SortStateToTextConverter x:Key="SortStateToText"/>
+
+        <!-- Base Button Style -->
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="MinWidth" Value="170"/>
+            <Setter Property="Padding" Value="20,0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Random Button -->
+        <Style x:Key="RandomButton" TargetType="Button" BasedOn="{StaticResource ActionButton}">
+            <Setter Property="Background" Value="#6C63FF"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <!-- Sort Button -->
+        <Style x:Key="SortButton" TargetType="Button" BasedOn="{StaticResource ActionButton}">
+            <Setter Property="Background" Value="#FF6B6B"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <!-- Scrollbar Styling -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="6"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ── Title ─────────────────────────────────── -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="Pixel Color Sorter"
+                       FontSize="26" FontWeight="Bold"
+                       Foreground="#CDD6F4"/>
+            <TextBlock Text="Generate random pixels, then sort them by Hue value"
+                       FontSize="13"
+                       Foreground="#6C7086"
+                       Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- ── Control Bar ────────────────────────────── -->
+        <Border Grid.Row="1"
+                Background="#313244"
+                CornerRadius="12"
+                Padding="20,14"
+                Margin="0,0,0,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0"
+                        Style="{StaticResource RandomButton}"
+                        Content="🎲  Random Colors"
+                        Command="{Binding GenerateRandomCommand}"/>
+
+                <Button Grid.Column="2"
+                        Style="{StaticResource SortButton}"
+                        Content="🎨  Sort by Color (Hue)"
+                        Command="{Binding SortByHueCommand}"/>
+
+                <!-- Stats -->
+                <StackPanel Grid.Column="4"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <TextBlock Foreground="#6C7086" FontSize="12" VerticalAlignment="Center">
+                        <Run Text="Pixels: "/>
+                        <Run Text="{Binding TotalPixels, Mode=OneWay, StringFormat='{}{0:N0}'}"
+                             Foreground="#CDD6F4" FontWeight="SemiBold"/>
+                    </TextBlock>
+                    <Border Width="1" Background="#45475A" Margin="12,0"/>
+                    <TextBlock Foreground="#6C7086" FontSize="12" VerticalAlignment="Center">
+                        <Run Text="State: "/>
+                        <Run Text="{Binding HasSorted, Converter={StaticResource SortStateToText}}"
+                             Foreground="#A6E3A1" FontWeight="SemiBold"/>
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ── Pixel Canvas ───────────────────────────── -->
+        <Border Grid.Row="2"
+                Background="#181825"
+                CornerRadius="12"
+                ClipToBounds="True">
+
+            <!-- Empty state -->
+            <Grid>
+                <StackPanel x:Name="EmptyState"
+                            Visibility="{Binding HasPixels, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="🖼️"
+                               FontSize="64"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="No pixels yet"
+                               FontSize="20" FontWeight="SemiBold"
+                               Foreground="#45475A"
+                               HorizontalAlignment="Center"
+                               Margin="0,12,0,4"/>
+                    <TextBlock Text="Click &quot;Random Colors&quot; to fill the canvas"
+                               FontSize="13"
+                               Foreground="#313244"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Pixel grid using ItemsControl + WrapPanel -->
+                <ScrollViewer Visibility="{Binding HasPixels, Converter={StaticResource BoolToVisibility}}"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Pixels}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Rectangle Width="8" Height="8"
+                                           Fill="{Binding Brush}"
+                                           SnapsToDevicePixels="True"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style>
+                                <Setter Property="FrameworkElement.Margin" Value="0"/>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- ── Status Bar ─────────────────────────────── -->
+        <Border Grid.Row="3"
+                Background="#313244"
+                CornerRadius="8"
+                Padding="16,8"
+                Margin="0,12,0,0">
+            <TextBlock Text="{Binding StatusText}"
+                       Foreground="#A6ADC8"
+                       FontSize="12"
+                       VerticalAlignment="Center"/>
+        </Border>
+    </Grid>
+</Window>

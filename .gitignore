@@ -1,0 +1,10 @@
+# .NET build outputs
+**/bin/
+**/obj/
+
+# IDE and operating system files
+.vs/
+.idea/
+*.user
+*.suo
+.DS_Store
